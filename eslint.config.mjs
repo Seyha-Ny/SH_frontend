@@ -1,0 +1,46 @@
+import js from '@eslint/js'
+
+export default [
+  js.configs.recommended,
+  {
+    languageOptions: {
+      ecmaVersion: 'latest',
+      sourceType: 'module',
+      globals: {
+        console: 'readonly',
+        localStorage: 'readonly',
+        setTimeout: 'readonly',
+        window: 'readonly',
+        document: 'readonly',
+        fetch: 'readonly',
+        URLSearchParams: 'readonly',
+        FormData: 'readonly',
+        Blob: 'readonly',
+        FileReader: 'readonly',
+        AbortController: 'readonly',
+        ReadableStream: 'readonly',
+        XMLHttpRequest: 'readonly',
+        clearTimeout: 'readonly',
+        btoa: 'readonly',
+        history: 'readonly',
+        location: 'readonly',
+        navigator: 'readonly',
+        Event: 'readonly',
+        Element: 'readonly',
+        SVGElement: 'readonly',
+        HTMLAnchorElement: 'readonly',
+        MouseEvent: 'readonly',
+        MutationObserver: 'readonly',
+        requestAnimationFrame: 'readonly',
+        WorkerGlobalScope: 'readonly',
+        self: 'readonly',
+        global: 'readonly',
+      },
+      parserOptions: {
+        ecmaVersion: 'latest',
+        sourceType: 'module',
+      },
+    },
+    ignores: ['dist/**', 'node_modules/**'],
+  },
+]
