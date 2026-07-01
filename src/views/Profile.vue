@@ -97,8 +97,12 @@ async function uploadAvatar() {
   avatarSubmitting.value = true
   error.value = ''
   try {
-    const payload = new FormData()
-    payload.append('avatar', avatarFile.value)
+    const base64 = await new Promise((resolve) => {
+      const reader = new FileReader()
+      reader.onload = () => resolve(reader.result)
+      reader.readAsDataURL(avatarFile.value)
+    })
+    const payload = { avatar: base64 }
     const res = await api.post('/profile/avatar', payload)
     const avatar = res.data.avatar
     authStore.user = { ...authStore.user, avatar }

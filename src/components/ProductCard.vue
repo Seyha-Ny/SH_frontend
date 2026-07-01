@@ -21,7 +21,7 @@
           <button
             class="w-9 h-9 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center shadow-md hover:shadow-lg transition-all"
             :class="wishlistStore.has(product.id) ? 'text-rose-500 bg-rose-50' : 'text-slate-600 hover:text-rose-500 hover:bg-white'"
-            @click.prevent="toggleWishlist"
+            @click.prevent.stop="toggleWishlist"
             aria-label="Add to wishlist"
           >
             <svg class="w-[18px] h-[18px]" :fill="wishlistStore.has(product.id) ? 'currentColor' : 'none'" stroke="currentColor" viewBox="0 0 24 24">
@@ -48,7 +48,7 @@
           <button
             class="inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2 rounded-xl bg-indigo-50 text-indigo-700 hover:bg-indigo-600 hover:text-white transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm hover:shadow-md"
             :disabled="product.stock <= 0 || addingToCart"
-            @click.prevent="handleAddToCart"
+            @click.prevent.stop="handleAddToCart"
           >
             <svg v-if="!addingToCart" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />

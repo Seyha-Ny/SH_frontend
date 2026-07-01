@@ -40,7 +40,7 @@
       @update:modelValue="mobileOpen = $event"
     />
 
-    <div :class="['flex flex-col flex-1 min-w-0 transition-[margin] duration-300', sidebarExpanded ? 'lg:ml-64' : 'lg:ml-[72px]']">
+    <div :class="['flex flex-col flex-1 min-w-0 transition-[margin] duration-300', sidebarExpanded ? 'lg:ml-64' : 'lg:ml-0']">
       <Navbar @toggle-sidebar="mobileOpen = true" />
       <main class="flex-1">
         <RouterView v-slot="{ Component }">
@@ -73,7 +73,7 @@ import Footer from './components/Footer.vue'
 const error = ref(null)
 const authStore = useAuthStore()
 const route = useRoute()
-const sidebarExpanded = ref(false)
+const sidebarExpanded = ref(true)
 const mobileOpen = ref(false)
 
 onErrorCaptured((err) => {
