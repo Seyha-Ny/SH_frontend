@@ -12,7 +12,8 @@
     "logout": "Logout",
     "signIn": "Sign In",
     "account": "Account",
-    "openMenu": "Open menu"
+    "openMenu": "Open menu",
+    "language": "Language"
   },
   "sidebar": {
     "home": "Home",
@@ -276,6 +277,34 @@
     "backToShop": "Back to shop",
     "emailUs": "Email us"
   },
+  "seo": {
+    "home": "Home — Shop More, Live Better",
+    "homeDesc": "Discover the latest products with great prices and fast delivery. SH_store is your one-stop shop for everything you need.",
+    "products": "All Products",
+    "productsDesc": "Browse our full catalog of products. Filter by category, price, and more to find exactly what you need.",
+    "productDetail": "Product Details",
+    "productDetailDesc": "View detailed product information, reviews, and pricing.",
+    "auth": "Sign In or Create Account",
+    "authDesc": "Sign in to your SH_store account or create a new one to start shopping.",
+    "about": "About Us",
+    "aboutDesc": "Learn about SH_store — our mission, values, and commitment to providing a great shopping experience.",
+    "contact": "Contact Us",
+    "contactDesc": "Get in touch with SH_store. Reach us via email, phone, Telegram, or visit our location.",
+    "wishlist": "My Wishlist",
+    "wishlistDesc": "View and manage your saved items. Keep track of products you love.",
+    "cart": "Shopping Cart",
+    "cartDesc": "Review your cart items before checkout. Update quantities or remove items.",
+    "checkout": "Checkout",
+    "checkoutDesc": "Complete your purchase securely. Enter shipping details and proceed to payment.",
+    "orders": "My Orders",
+    "ordersDesc": "View your order history, track shipments, and manage returns or cancellations.",
+    "profile": "My Profile",
+    "profileDesc": "Manage your account settings, update your profile, and change your password.",
+    "notifications": "Notifications",
+    "notificationsDesc": "View your notifications and stay updated on your orders and account activity.",
+    "notFound": "Page Not Found",
+    "notFoundDesc": "The page you are looking for does not exist or has been moved."
+  },
   "common": {
     "loading": "Loading...",
     "error": "An error occurred",
@@ -285,6 +314,15 @@
     "cancel": "Cancel",
     "delete": "Delete",
     "confirm": "Confirm",
-    "search": "Search"
+    "search": "Search",
+    "retryNow": "Retry Now",
+    "checking": "Checking..."
+  },
+  "offline": {
+    "banner": "You are offline — some features may be unavailable.",
+    "toastTitle": "You're offline",
+    "toastMessage": "Check your connection. Some features may be unavailable.",
+    "backTitle": "Back online",
+    "backMessage": "Your connection has been restored."
   }
 }

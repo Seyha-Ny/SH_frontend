@@ -4,8 +4,9 @@ import { useRoute } from 'vue-router'
 import { useCartStore } from '../stores/cart'
 import { useWishlistStore } from '../stores/wishlist'
 import api from '../services/api'
-import { formatPrice, getImageUrl } from '../utils/helpers'
+import { formatPrice } from '../utils/helpers'
 import ProductCard from '../components/ProductCard.vue'
+import SkeletonProductCard from '../components/SkeletonProductCard.vue'
 
 const route = useRoute()
 const cartStore = useCartStore()
@@ -24,37 +25,67 @@ const priceRange = ref({ min: '', max: '' })
 const allProducts = ref([])
 const mobileFiltersOpen = ref(false)
 
+async function applyRouteQuery() {
+  const q = route.query
+  filters.value.search = q.search || ''
+  filters.value.category_id = q.category_id || ''
+  if (q.min_price && !isNaN(Number(q.min_price))) filters.value.min_price = Number(q.min_price)
+  if (q.max_price && !isNaN(Number(q.max_price))) filters.value.max_price = Number(q.max_price)
+}
+
 onMounted(async () => {
   try {
-    const [catRes, prodRes] = await Promise.all([
+    // Three parallel fetches:
+    // 1. Categories for the filter dropdown
+    // 2. Products for display (paginated, with URL filters applied)
+    // 3. All products for price range calculation
+    const [catRes, prodRes, allRes] = await Promise.all([
       api.get('/categories'),
+      api.get('/products', { params: { per_page: 9, ...route.query } }),
       api.get('/products', { params: { per_page: 100 } }),
     ])
     categories.value = catRes.data
     products.value = prodRes.data.data
-    allProducts.value = prodRes.data.data
+    allProducts.value = allRes.data.data
+    // Calculate price range from ALL products (unfiltered) so the slider
+    // reflects the true catalog range regardless of current filters
     const prices = allProducts.value.map((p) => Number(p.price)).filter((n) => Number.isFinite(n))
     if (prices.length) {
       priceRange.value.min = Math.floor(Math.min(...prices))
       priceRange.value.max = Math.ceil(Math.max(...prices))
-      filters.value.min_price = priceRange.value.min
-      filters.value.max_price = priceRange.value.max
+      // Only set default price range if no URL params override them
+      if (!route.query.min_price && !route.query.max_price) {
+        filters.value.min_price = priceRange.value.min
+        filters.value.max_price = priceRange.value.max
+      }
     }
+    // Apply URL query params so search/filter from navigation is respected
+    await applyRouteQuery()
     if (cartStore.items.length === 0) cartStore.load()
     if (wishlistStore.items.length === 0) wishlistStore.load()
   } catch (e) {
     console.error('Failed to load products', e)
+    // Error toast already shown by the store
   } finally {
     loading.value = false
   }
 })
 
+// Guard: skip the first evaluation of the watcher (which happens during
+// component setup before onMounted runs) to avoid a redundant re-fetch.
+let firstRun = true
+
 watch(
   () => route.query,
   async (query) => {
+    if (firstRun) { firstRun = false; return }
+    filters.value.search = query.search || ''
     filters.value.category_id = query.category_id || ''
+    if (query.min_price && !isNaN(Number(query.min_price))) filters.value.min_price = Number(query.min_price)
+    if (query.max_price && !isNaN(Number(query.max_price))) filters.value.max_price = Number(query.max_price)
     await loadProducts()
-  }
+  },
+  { immediate: true }
 )
 
 async function loadProducts() {
@@ -67,12 +98,13 @@ async function loadProducts() {
       params.max_price = temp
     }
     Object.keys(params).forEach((k) => {
-      if (params[k] === '' || params[k] === null || params[k] === undefined) delete params[k]
+      if (params[k] === '' || params[k] === null || params[k] === undefined || (typeof params[k] === 'number' && isNaN(params[k]))) delete params[k]
     })
     const res = await api.get('/products', { params })
     products.value = res.data.data
   } catch (e) {
     console.error('Failed to load products', e)
+    // Error toast already shown by the store
   } finally {
     loading.value = false
   }
@@ -248,10 +280,7 @@ function closeMobileFilters() {
 
       <div class="lg:col-span-3">
         <div v-if="loading" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-          <div v-for="n in 9" :key="n" class="card-surface overflow-hidden rounded-2xl">
-            <div class="skeleton h-56 w-full !rounded-none"></div>
-            <div class="p-5 space-y-3"><div class="skeleton h-4 w-3/4"></div><div class="skeleton h-4 w-1/2"></div></div>
-          </div>
+          <SkeletonProductCard v-for="n in 9" :key="n" />
         </div>
         <div v-else-if="products.length" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
           <div v-for="(product, idx) in products" :key="product.id" class="animate-slide-up" :class="'stagger-' + ((idx % 12) + 1)">

@@ -2,12 +2,15 @@
 import { ref, onMounted, onUnmounted } from 'vue'
 import { useRoute, RouterLink } from 'vue-router'
 import api from '../services/api'
+import { useUiStore } from '../stores/ui'
 import { formatPrice, getImageUrl, getCdnImageUrl } from '../utils/helpers'
 
 const route = useRoute()
+const uiStore = useUiStore()
 const order = ref(null)
 const loading = ref(true)
 let refreshTimer = null
+let initialLoadDone = false
 
 async function loadOrder() {
   try {
@@ -15,8 +18,12 @@ async function loadOrder() {
     order.value = res.data
   } catch (e) {
     console.error('Failed to load order', e)
+    if (!initialLoadDone) {
+      uiStore.error('Order', 'Failed to load order details.')
+    }
   } finally {
     loading.value = false
+    initialLoadDone = true
   }
 }
 

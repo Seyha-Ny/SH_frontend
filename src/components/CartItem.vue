@@ -4,7 +4,7 @@
       <img
         v-if="item.product?.image"
         :src="imageUrl"
-        :alt="item.product.name"
+        :alt="item.product?.name || 'Product'"
         class="w-full h-full object-cover hover:scale-110 transition-transform duration-500"
         @error="$event.target.src = ''"
       />
@@ -36,14 +36,16 @@
             @click="$emit('update:quantity', item, item.quantity - 1)"
             :disabled="updating || item.quantity <= 1"
             class="w-9 h-9 flex items-center justify-center rounded-lg text-slate-600 hover:bg-white hover:text-indigo-600 hover:shadow-sm disabled:opacity-40 transition-all text-lg font-semibold"
+            aria-label="Decrease quantity"
           >
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M20 12H4" /></svg>
           </button>
-          <span class="w-10 text-center font-bold text-slate-900 tabular-nums text-sm">{{ item.quantity }}</span>
+          <span class="w-10 text-center font-bold text-slate-900 tabular-nums text-sm" aria-live="polite" aria-atomic="true">{{ item.quantity }}</span>
           <button
             @click="$emit('update:quantity', item, item.quantity + 1)"
             :disabled="updating || item.quantity >= (item.product?.stock || 0)"
             class="w-9 h-9 flex items-center justify-center rounded-lg text-slate-600 hover:bg-white hover:text-indigo-600 hover:shadow-sm disabled:opacity-40 transition-all text-lg font-semibold"
+            aria-label="Increase quantity"
           >
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 6v6m0 0v6m0-6h6m-6 0H6" /></svg>
           </button>

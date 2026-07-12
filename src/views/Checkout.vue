@@ -3,12 +3,14 @@ import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useCartStore } from '../stores/cart'
 import { useAuthStore } from '../stores/auth'
+import { useUiStore } from '../stores/ui'
 import { formatPrice } from '../utils/helpers'
 import api from '../services/api'
 
 const router = useRouter()
 const cartStore = useCartStore()
 const authStore = useAuthStore()
+const uiStore = useUiStore()
 
 const taxRate = parseFloat(import.meta.env.VITE_TAX_RATE || '0')
 const shippingMethods = ref([])
@@ -38,6 +40,20 @@ const discountAmount = computed(() => {
   return round2(Math.min(couponValue.value, subtotal.value + taxAmount.value))
 })
 const total = computed(() => round2(subtotal.value + taxAmount.value + shippingAmount.value - discountAmount.value))
+const checkoutItems = computed(() =>
+  cartStore.items
+    .map((item) => {
+      const productId = item.product_id ?? item.product?.id
+      if (!productId) return null
+      return {
+        product_id: productId,
+        quantity: Number(item.quantity || 1),
+        price: Number(item.product?.price ?? item.price ?? 0),
+        name: item.product?.name,
+      }
+    })
+    .filter(Boolean)
+)
 
 function round2(value) {
   return Math.round(value * 100) / 100
@@ -59,7 +75,9 @@ async function applyCoupon() {
     couponMessage.value = res.data.message || 'Coupon applied'
   } catch (e) {
     couponApplied.value = false
-    couponMessage.value = e.response?.data?.message || 'Invalid coupon code'
+    const msg = e.response?.data?.message || 'Invalid coupon code'
+    couponMessage.value = msg
+    uiStore.error('Coupon error', msg)
   }
 }
 
@@ -73,28 +91,57 @@ async function loadShippingMethods() {
     }
   } catch (e) {
     console.error('Failed to load shipping methods', e)
+    uiStore.error('Checkout', 'Failed to load shipping methods.')
   }
 }
 
-onMounted(() => {
+onMounted(async () => {
+  if (cartStore.items.length === 0) {
+    await cartStore.load()
+  }
   loadShippingMethods()
 })
+
+function buildCheckoutPayload() {
+  return {
+    ...form.value,
+    ...(couponApplied.value && couponCode.value ? { coupon_code: couponCode.value } : {}),
+    shipping_method_id: selectedShippingMethod.value ? selectedShippingMethod.value.id : null,
+  }
+}
+
+async function startPayment() {
+  const res = await api.post('/payment/stripe-session', buildCheckoutPayload())
+  const checkoutUrl = res.data?.url || res.data?.checkout_url || res.data?.session_url
+  const orderId = res.data?.order?.id || res.data?.order_id || res.data?.id
+
+  if (checkoutUrl) {
+    window.location.href = checkoutUrl
+    return
+  }
+
+  await cartStore.load({ preserveOnFailure: true })
+  uiStore.success('Order placed', 'Your order has been placed successfully.')
+  if (orderId) {
+    router.push(`/orders/${orderId}`)
+  } else {
+    router.push('/orders')
+  }
+}
 
 async function placeOrder() {
   if (!form.value.address || !form.value.city || !form.value.postal_code || !form.value.phone) {
     error.value = 'Please fill in all shipping details.'
     return
   }
+  if (!checkoutItems.value.length) {
+    error.value = 'Your cart is empty. Please add a product before checkout.'
+    return
+  }
   submitting.value = true
   error.value = ''
   try {
-    const payload = {
-      ...form.value,
-      coupon_code: couponCode.value || undefined,
-      shipping_method_id: selectedShippingMethod.value ? selectedShippingMethod.value.id : null,
-    }
-    const res = await api.post('/payment/stripe-session', payload)
-    window.location.href = res.data.url
+    await startPayment()
   } catch (e) {
     error.value = e.response?.data?.message || 'Checkout failed. Please try again.'
   } finally {
@@ -169,7 +216,7 @@ async function placeOrder() {
                   <p class="text-xs text-slate-500">Qty: {{ item.quantity }}</p>
                 </div>
               </div>
-              <p class="text-sm font-semibold text-slate-900">{{ formatPrice(item.product?.price * item.quantity) }}</p>
+              <p class="text-sm text-slate-900">{{ item.product ? formatPrice(item.product.price * item.quantity) : '—' }}</p>
             </div>
           </div>
         </div>

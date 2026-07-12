@@ -4,11 +4,13 @@ import { RouterLink } from 'vue-router'
 import api from '../services/api'
 import { formatPrice, getCdnImageUrl } from '../utils/helpers'
 import { useCartStore } from '../stores/cart'
+import { useAuthStore } from '../stores/auth'
 import { useWishlistStore } from '../stores/wishlist'
 import ProductCard from '../components/ProductCard.vue'
 import HeroCarousel from '../components/HeroCarousel.vue'
 import heroImg from '../assets/hero.png'
 
+const authStore = useAuthStore()
 const cartStore = useCartStore()
 const wishlistStore = useWishlistStore()
 
@@ -19,6 +21,7 @@ const categories = ref([])
 const featuredProducts = ref([])
 const loading = ref(true)
 const loadError = ref(false)
+const demoMode = ref(false)
 
 async function attemptFetch() {
   const [catRes, prodRes] = await Promise.all([
@@ -38,30 +41,77 @@ async function attemptFetch() {
 async function fetchHome() {
   loading.value = true
   loadError.value = false
+  demoMode.value = false
   try {
     await attemptFetch()
   } catch (e) {
     const status = e?.response?.status
-    if (status === 502) {
+    if (status === 502 || status === 503 || status === 0) {
       await new Promise(resolve => setTimeout(resolve, 1000))
       try {
         await attemptFetch()
         return
       } catch (e2) {
-        // fall through
+        // fall through fallback
       }
     }
     console.error('Failed to load home data', e)
+    loadDemoFallback()
     loadError.value = true
   } finally {
     loading.value = false
   }
 }
 
+function loadDemoFallback() {
+  demoMode.value = true
+  categories.value = [
+    { id: 1, name: 'Electronics' },
+    { id: 2, name: 'Fashion' },
+    { id: 3, name: 'Home & Living' },
+    { id: 4, name: 'Sports' },
+  ]
+  featuredProducts.value = [
+    {
+      id: 101,
+      name: 'Demo Wireless Headphones',
+      price: 129,
+      stock: 8,
+      image: '',
+      category: { name: 'Electronics' },
+    },
+    {
+      id: 102,
+      name: 'Everyday Sneakers',
+      price: 89,
+      stock: 14,
+      image: '',
+      category: { name: 'Fashion' },
+    },
+    {
+      id: 103,
+      name: 'Smart Desk Lamp',
+      price: 64,
+      stock: 20,
+      image: '',
+      category: { name: 'Home & Living' },
+    },
+    {
+      id: 104,
+      name: 'Carbon Bottle',
+      price: 35,
+      stock: 34,
+      image: '',
+      category: { name: 'Sports' },
+    },
+  ]
+  heroImages.value = [heroImgRef.value]
+}
+
 onMounted(() => {
   fetchHome()
   if (cartStore.items.length === 0) cartStore.load()
-  if (wishlistStore.items.length === 0) wishlistStore.load()
+  if (authStore.isAuthenticated && wishlistStore.items.length === 0) wishlistStore.load()
 })
 
 function retry() {
@@ -123,6 +173,9 @@ function retry() {
     </section>
 
     <section>
+      <div v-if="demoMode" class="mb-6 p-3 rounded-xl border border-amber-200 bg-amber-50 text-amber-800 text-sm font-medium">
+        Limited preview mode — backend is temporarily unavailable. Showing sample products.
+      </div>
       <div class="flex items-end justify-between mb-8">
         <div>
           <h2 class="text-3xl md:text-4xl font-bold text-slate-900 tracking-tight mb-2">{{ $t('home.featuredProducts') }}</h2>
@@ -148,7 +201,7 @@ function retry() {
         <p class="text-sm text-slate-500 mt-1">{{ $t('home.loadingError') }}</p>
         <button type="button" class="btn-primary mt-6 px-6 py-2.5" @click="retry">{{ $t('home.retry') }}</button>
       </div>
-      <div v-else-if="featuredProducts.length" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+      <div v-else-if="featuredProducts.length || demoMode" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
         <div v-for="(product, idx) in featuredProducts" :key="product.id" class="animate-slide-up" :class="'stagger-' + ((idx % 12) + 1)">
           <ProductCard :product="product" />
         </div>

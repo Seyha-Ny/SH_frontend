@@ -1,17 +1,22 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import api from '../services/api'
 import { useCartStore } from '../stores/cart'
 import { useWishlistStore } from '../stores/wishlist'
 import { useAuthStore } from '../stores/auth'
-import { formatPrice, getImageUrl, getCdnImageUrl } from '../utils/helpers'
+import { useUiStore } from '../stores/ui'
+import { formatPrice, getCdnImageUrl } from '../utils/helpers'
+import { setProductHead } from '../utils/seo'
 import ReviewCard from '../components/ReviewCard.vue'
 
 const route = useRoute()
+const { locale } = useI18n()
 const cartStore = useCartStore()
 const wishlistStore = useWishlistStore()
 const authStore = useAuthStore()
+const uiStore = useUiStore()
 
 const loading = ref(true)
 const product = ref(null)
@@ -23,6 +28,18 @@ const reviewForm = ref({ rating: 5, comment: '' })
 const submittingReview = ref(false)
 const imageLoaded = ref(false)
 
+watch(product, (p) => {
+  if (p) {
+    setProductHead(p, locale.value)
+  }
+})
+
+watch(locale, () => {
+  if (product.value) {
+    setProductHead(product.value, locale.value)
+  }
+})
+
 onMounted(async () => {
   try {
     const [prodRes, reviewRes] = await Promise.all([
@@ -31,7 +48,7 @@ onMounted(async () => {
     ])
     product.value = prodRes.data
     activeImage.value = product.value.image || (product.value.productImages?.[0]?.path || '')
-    quantity.value = Math.min(1, product.value.stock || 1)
+    quantity.value = product.value.stock > 0 ? Math.min(1, product.value.stock) : 0
     reviews.value = reviewRes.data
     imageLoaded.value = false
     const images = []
@@ -53,15 +70,32 @@ onMounted(async () => {
 })
 
 async function addToCart() {
-  await cartStore.addItem(product.value.id, quantity.value)
-  quantity.value = 1
+  try {
+    await cartStore.addItem(product.value.id, quantity.value, product.value)
+    uiStore.success('Added to cart', `${product.value.name} (${quantity.value}) has been added to your cart.`)
+    quantity.value = 1
+  } catch (e) {
+    uiStore.error('Cart Error', e.response?.data?.message || e.message || 'Failed to add item to cart.')
+  }
 }
 
 async function toggleWishlist() {
-  if (wishlistStore.has(product.value.id)) {
-    await wishlistStore.remove(product.value.id)
-  } else {
-    await wishlistStore.add(product.value.id)
+  try {
+    if (!authStore.isAuthenticated) {
+      uiStore.info('Sign in required', 'Please sign in to use wishlist.')
+      return
+    }
+    const productId = product.value.id
+    if (wishlistStore.has(productId)) {
+      await wishlistStore.remove(productId)
+      uiStore.success('Removed from wishlist', `${product.value.name} has been removed.`)
+    } else {
+      await wishlistStore.add(productId)
+      uiStore.success('Saved to wishlist', `${product.value.name} has been saved.`)
+    }
+  } catch (e) {
+    console.error('Wishlist toggle failed', e)
+    // Error toast already shown by the store
   }
 }
 
@@ -129,6 +163,7 @@ async function submitReview() {
             @click="activeImage = img"
             class="card-surface aspect-square bg-slate-100 p-1 rounded-xl overflow-hidden transition-all duration-200"
             :class="{ 'ring-2 ring-indigo-500 ring-offset-1 scale-105': activeImage === img }"
+            :aria-label="`View image ${idx + 1} of ${galleryImages.length}`"
           >
             <img :src="getCdnImageUrl(img)" class="w-full h-full object-cover rounded-lg" loading="lazy" @error="$event.target.src = ''" />
           </button>
@@ -148,6 +183,7 @@ async function submitReview() {
               @click="quantity = Math.max(1, quantity - 1)"
               :disabled="quantity <= 1 || product.stock <= 0"
               class="w-9 h-9 flex items-center justify-center text-slate-600 hover:text-indigo-600 hover:bg-slate-50 rounded-l-lg transition-all disabled:opacity-40"
+              aria-label="Decrease quantity"
             >
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M20 12H4" /></svg>
             </button>
@@ -164,6 +200,7 @@ async function submitReview() {
               @click="quantity = Math.min(product.stock || 1, quantity + 1)"
               :disabled="quantity >= (product.stock || 0) || product.stock <= 0"
               class="w-9 h-9 flex items-center justify-center text-slate-600 hover:text-indigo-600 hover:bg-slate-50 rounded-r-lg transition-all disabled:opacity-40"
+              aria-label="Increase quantity"
             >
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 6v6m0 0v6m0-6h6m-6 0H6" /></svg>
             </button>
@@ -190,6 +227,7 @@ async function submitReview() {
             @click="toggleWishlist"
             class="btn-secondary px-5 py-3.5"
             :class="wishlistStore.has(product.id) ? 'border-rose-200 text-rose-600 bg-rose-50 hover:bg-rose-100 hover:border-rose-300' : ''"
+            :aria-label="wishlistStore.has(product.id) ? 'Remove from wishlist' : 'Add to wishlist'"
           >
             <svg class="w-5 h-5" :fill="wishlistStore.has(product.id) ? 'currentColor' : 'none'" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
@@ -219,7 +257,7 @@ async function submitReview() {
             <div>
               <label class="block text-sm font-medium text-slate-700 mb-1.5">Rating</label>
               <div class="flex gap-1">
-                <button v-for="star in 5" :key="star" type="button" @click="reviewForm.rating = star" class="p-1 transition-colors" :class="star <= reviewForm.rating ? 'text-amber-400' : 'text-slate-300 hover:text-amber-300'">
+                <button v-for="star in 5" :key="star" type="button" @click="reviewForm.rating = star" class="p-1 transition-colors" :class="star <= reviewForm.rating ? 'text-amber-400' : 'text-slate-300 hover:text-amber-300'" :aria-label="`Rate ${star} star${star > 1 ? 's' : ''} out of 5`">
                   <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
                 </button>
               </div>
@@ -237,7 +275,51 @@ async function submitReview() {
       </div>
     </section>
   </div>
-  <div v-else class="page-container empty-state">
-    <p>Loading product...</p>
+  <!-- Loading skeleton -->
+  <div v-else class="page-container animate-pulse">
+    <div class="skeleton h-4 w-48 mb-6 rounded"></div>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 mb-16">
+      <div class="space-y-4">
+        <div class="skeleton aspect-square w-full rounded-2xl"></div>
+        <div class="grid grid-cols-4 gap-3">
+          <div v-for="n in 4" :key="n" class="skeleton aspect-square rounded-xl"></div>
+        </div>
+      </div>
+      <div class="lg:pt-4 space-y-5">
+        <div class="skeleton h-5 w-20 rounded-full"></div>
+        <div class="skeleton h-10 w-3/4"></div>
+        <div class="skeleton h-9 w-32"></div>
+        <div class="space-y-2">
+          <div class="skeleton h-4 w-full"></div>
+          <div class="skeleton h-4 w-full"></div>
+          <div class="skeleton h-4 w-2/3"></div>
+        </div>
+        <div class="skeleton h-14 w-full rounded-xl"></div>
+        <div class="flex gap-3 pt-2">
+          <div class="skeleton h-12 w-40 rounded-xl flex-1 sm:flex-none"></div>
+          <div class="skeleton h-12 w-28 rounded-xl"></div>
+        </div>
+        <div class="border-t border-slate-100 pt-8 mt-8 space-y-4">
+          <div class="skeleton h-7 w-48"></div>
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div class="lg:col-span-2 space-y-4">
+              <div v-for="n in 2" :key="n" class="card-surface p-6 space-y-3">
+                <div class="skeleton h-4 w-32"></div>
+                <div class="skeleton h-4 w-full"></div>
+                <div class="skeleton h-4 w-3/4"></div>
+              </div>
+            </div>
+            <div class="card-surface p-6 space-y-4 h-fit sticky top-24">
+              <div class="skeleton h-5 w-32"></div>
+              <div class="flex gap-1">
+                <div v-for="n in 5" :key="n" class="skeleton h-6 w-6 rounded"></div>
+              </div>
+              <div class="skeleton h-24 w-full rounded-lg"></div>
+              <div class="skeleton h-10 w-full rounded-xl"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </template>

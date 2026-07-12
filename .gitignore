@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Generated PWA icons (from public/icon.svg)
+/public/icon-*.png
+/public/apple-touch-icon.png

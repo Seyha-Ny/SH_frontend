@@ -17,6 +17,7 @@
     'fixed inset-y-0 left-0 z-40 w-64 border-r border-slate-200/50 transition-transform duration-300 ease-in-out',
     isDesktop ? 'max-lg:hidden' : '',
     sidebarVisible ? 'translate-x-0' : '-translate-x-full',
+    props.class,
   ]" :style="sidebarBackgroundStyle">
 
     <div class="flex flex-col h-full relative z-10">
@@ -140,6 +141,7 @@
           v-if="!isDesktop"
           class="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-sm font-medium text-slate-500 hover:text-red-600 hover:bg-red-50 transition-all duration-200 group btn-press relative mt-3"
           @click="$emit('update:modelValue', false)"
+          aria-label="Close sidebar"
         >
           <div class="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-5 rounded-full bg-transparent" />
           <svg class="w-[18px] h-[18px] shrink-0 transition-transform duration-200 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -165,6 +167,7 @@ const props = defineProps({
   modelValue: Boolean,
   isDesktop: Boolean,
   expanded: Boolean,
+  class: String,
 })
 
 const route = useRoute()
@@ -173,7 +176,7 @@ const authStore = useAuthStore()
 const cartStore = useCartStore()
 const wishlistStore = useWishlistStore()
 
-const cartCount = computed(() => cartStore.totalItems())
+const cartCount = computed(() => cartStore.totalItems)
 const wishlistCount = computed(() => wishlistStore.items.length)
 
 const sidebarVisible = computed(() => {

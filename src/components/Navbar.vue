@@ -41,8 +41,11 @@
               <button
                 type="button"
                 @click="langMenuOpen = !langMenuOpen"
-                class="flex items-center gap-1.5 pl-2 pr-1.5 py-1.5 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-100 transition-all btn-press"
-                :class="langMenuOpen ? 'bg-slate-100' : ''"
+                :class="[
+                  'flex items-center gap-1.5 pl-2 pr-1.5 py-1.5 rounded-lg text-sm font-semibold transition-all btn-press active:scale-95',
+                  langMenuOpen ? 'bg-[#FFF0EE] text-[#FF4B3E]' : 'text-slate-700 hover:bg-[#FFF0EE] hover:text-[#FF4B3E]'
+                ]"
+                :aria-label="`${$t('nav.language')}: ${locale === 'km' ? 'ភាសាខ្មែរ' : 'English'}`"
               >
                 <svg class="w-4 h-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <circle cx="12" cy="12" r="10" />
@@ -74,7 +77,10 @@
               </transition>
             </div>
 
-              <RouterLink to="/cart" class="relative p-2 rounded-xl text-slate-500 hover:bg-[#FFF0EE] hover:text-[#FF4B3E] transition-all duration-200 group btn-press hover:scale-110" :title="$t('nav.cart')">
+              <RouterLink to="/cart" :class="[
+                'relative p-2 rounded-xl transition-all duration-200 group btn-press hover:scale-110 active:scale-95',
+                isActive('/cart') ? 'bg-[#FFF0EE] text-[#FF4B3E]' : 'text-slate-500 hover:bg-[#FFF0EE] hover:text-[#FF4B3E]'
+              ]" :title="$t('nav.cart')" :aria-label="$t('nav.cart')">
               <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 100 4 2 2 0 000-4z" />
               </svg>
@@ -82,19 +88,28 @@
             </RouterLink>
 
             <template v-if="authStore.isAuthenticated">
-              <RouterLink to="/wishlist" class="hidden sm:flex relative p-2 rounded-xl text-slate-500 hover:bg-rose-50 hover:text-rose-500 transition-all duration-200 group btn-press" :title="$t('nav.wishlist')">
+              <RouterLink to="/wishlist" :class="[
+                'hidden sm:flex relative p-2 rounded-xl transition-all duration-200 group btn-press active:scale-95',
+                isActive('/wishlist') ? 'bg-[#FFF0EE] text-[#FF4B3E]' : 'text-slate-500 hover:bg-[#FFF0EE] hover:text-[#FF4B3E]'
+              ]" :title="$t('nav.wishlist')" :aria-label="$t('nav.wishlist')">
                 <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" /></svg>
-                <span v-if="wishlistCount" class="absolute -top-1 -right-1 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-[9px] font-bold text-white ring-2 ring-white">{{ wishlistCount }}</span>
+                <span v-if="wishlistCount" class="absolute -top-1 -right-1 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-[#FF4B3E] text-[9px] font-bold text-white ring-2 ring-white">{{ wishlistCount }}</span>
               </RouterLink>
 
-              <button type="button" class="relative p-2 rounded-xl text-slate-500 hover:bg-amber-50 hover:text-amber-600 transition-all duration-200 group btn-press hover:scale-110" @click="toggleNotifications" :title="$t('nav.notifications')">
+              <button type="button" :class="[
+                'relative p-2 rounded-xl transition-all duration-200 group btn-press hover:scale-110 active:scale-95',
+                isActive('/notifications') ? 'bg-[#FFF0EE] text-[#FF4B3E]' : 'text-slate-500 hover:bg-[#FFF0EE] hover:text-[#FF4B3E]'
+              ]" @click="toggleNotifications" :title="$t('nav.notifications')" :aria-label="$t('nav.notifications')">
                 <svg class="w-5 h-5 transition-transform duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" /></svg>
-                <span v-if="notificationUnread" class="absolute -top-1 -right-1 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-amber-500 text-[9px] font-bold text-white ring-2 ring-white">{{ notificationUnread }}</span>
+                <span v-if="notificationUnread" class="absolute -top-1 -right-1 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-[#FF4B3E] text-[9px] font-bold text-white ring-2 ring-white">{{ notificationUnread }}</span>
               </button>
 
               <div ref="accountMenuRef" class="relative">
-                <button type="button" @click="accountMenuOpen = !accountMenuOpen" class="flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-all duration-200 btn-press hover:scale-105" :class="accountMenuOpen ? 'bg-slate-50' : ''">
-                  <div class="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-[#FF4B3E] to-[#FF6B5B] text-white text-[11px] font-bold">{{ (authStore.user?.name || 'U')[0].toUpperCase() }}</div>
+                <button type="button" @click="accountMenuOpen = !accountMenuOpen" class="flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-all duration-200 btn-press hover:scale-105" :class="accountMenuOpen ? 'bg-slate-50' : ''" :aria-label="$t('nav.account')">
+                  <div class="flex h-7 w-7 items-center justify-center rounded-full overflow-hidden bg-gradient-to-br from-[#FF4B3E] to-[#FF6B5B] text-white text-[11px] font-bold ring-2 ring-transparent transition-all duration-200 group-hover:ring-[#FF4B3E]/30">
+                    <img v-if="userAvatarUrl" :src="userAvatarUrl" alt="Avatar" class="w-full h-full object-cover" />
+                    <span v-else>{{ (authStore.user?.name || 'U')[0].toUpperCase() }}</span>
+                  </div>
                   <span class="hidden sm:inline max-w-[100px] truncate">{{ authStore.user?.name?.split(' ')[0] || $t('nav.account') }}</span>
                   <svg class="hidden sm:inline h-3 w-3 text-slate-400 transition-transform duration-200" :class="accountMenuOpen ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
@@ -109,9 +124,17 @@
                   leave-to-class="opacity-0 scale-95 -translate-y-2"
                 >
                   <div v-if="accountMenuOpen" class="absolute right-0 mt-2 w-56 rounded-xl border border-slate-200 bg-white py-1.5 shadow-lg ring-1 ring-black/5 origin-top-right">
-                    <div class="px-4 py-2.5 border-b border-slate-100">
-                      <p class="text-xs text-slate-500">{{ $t('nav.signedInAs') }}</p>
-                      <p class="mt-0.5 text-sm font-semibold text-slate-900 truncate">{{ authStore.user?.email }}</p>
+                    <div class="px-4 py-3 border-b border-slate-100">
+                      <div class="flex items-center gap-3">
+                        <div class="flex-shrink-0 h-10 w-10 rounded-full overflow-hidden bg-gradient-to-br from-[#FF4B3E] to-[#FF6B5B] text-white text-base font-bold flex items-center justify-center">
+                          <img v-if="userAvatarUrl" :src="userAvatarUrl" alt="Avatar" class="w-full h-full object-cover" />
+                          <span v-else>{{ (authStore.user?.name || 'U')[0].toUpperCase() }}</span>
+                        </div>
+                        <div class="min-w-0">
+                          <p class="text-sm font-semibold text-slate-900 truncate">{{ authStore.user?.name || 'User' }}</p>
+                          <p class="text-xs text-slate-500 truncate">{{ authStore.user?.email }}</p>
+                        </div>
+                      </div>
                     </div>
                     <RouterLink to="/orders" @click="accountMenuOpen = false" class="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 hover:bg-[#FFF0EE] hover:text-[#FF4B3E] transition-colors">
                       <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>
@@ -152,6 +175,7 @@ import { useCartStore } from '../stores/cart'
 import { useWishlistStore } from '../stores/wishlist'
 import { useNotificationStore } from '../stores/notifications'
 import { setLocale } from '../i18n'
+import { getCdnImageUrl } from '../utils/helpers'
 import Logo from './Logo.vue'
 
 defineEmits(['toggleSidebar'])
@@ -169,6 +193,13 @@ const langMenuOpen = ref(false)
 const langMenuRef = ref(null)
 const search = ref('')
 
+const userAvatarUrl = computed(() => {
+  const raw = authStore.user?.avatar || ''
+  if (!raw) return ''
+  if (raw.startsWith('http')) return raw
+  return getCdnImageUrl(raw)
+})
+
 const isActive = (path) => {
   if (path === '/') return route.path === '/'
   return route.path.startsWith(path)
@@ -183,7 +214,7 @@ function handleClickOutside(event) {
   }
 }
 
-const cartCount = computed(() => cartStore.totalItems())
+const cartCount = computed(() => cartStore.totalItems)
 const wishlistCount = computed(() => wishlistStore.items.length)
 const notificationUnread = computed(() => notificationStore.unreadCount)
 

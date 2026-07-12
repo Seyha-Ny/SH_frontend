@@ -7,37 +7,73 @@ const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || '/api',
 })
 
-function showToast(title, message) {
+function getUiStore() {
   try {
     const pinia = getActivePinia?.()
-    if (!pinia) return
-    const uiStore = useUiStore()
-    uiStore.error(title, message)
+    if (!pinia) return null
+    return useUiStore()
   } catch {
-    // ignore toast errors outside of an active app
+    return null
   }
 }
 
-api.interceptors.response.use(
-  (response) => response,
-  (error) => {
-    const status = error.response?.status
-    const message = error.response?.data?.message || error.message || 'Something went wrong.'
+function logToConsole(method, url, status, data) {
+  if (import.meta.env.DEV) {
+    const prefix = status >= 400 ? '❌' : '✓'
+    console.debug(`[API] ${prefix} ${method.toUpperCase()} ${url} ${status}`, data || '')
+  }
+}
 
-    if (status === 401) {
+api.interceptors.request.use(
+  (config) => {
+    if (import.meta.env.DEV) {
+      console.debug(`[API] ➡ ${(config.method || 'get').toUpperCase()} ${config.url}`, config.params || config.data || '')
+    }
+    return config
+  },
+  (error) => Promise.reject(error)
+)
+
+api.interceptors.response.use(
+  (response) => {
+    logToConsole(
+      response.config.method || 'get',
+      response.config.url || '',
+      response.status,
+      response.data
+    )
+    return response
+  },
+  (error) => {
+    const config = error.config || {}
+
+    // Health-check retries suppress interceptor toasts — the caller handles feedback
+    if (config.__RETRY_CHECK) {
+      return Promise.reject(error)
+    }
+
+    const status = error.response?.status
+    const isNetworkError = !error.response && error.code !== 'ERR_CANCELED'
+    const message = error.response?.data?.message || error.message || 'Something went wrong.'
+    const method = (config.method || 'get').toUpperCase()
+    const url = config.url || '?'
+
+    logToConsole(method, url, status || 0, { error: message })
+
+    const uiStore = getUiStore()
+
+    if (isNetworkError) {
+      uiStore?.error('Connection error', 'Could not reach the server. Please check your connection.')
+    } else if (status === 429) {
+      uiStore?.error('Too many requests', 'Please wait a moment before trying again.')
+    } else if (status === 401 && useAuthStore().isAuthenticated) {
       const authStore = useAuthStore()
       authStore.logout()
-      window.location.href = '/auth'
-      showToast('Session expired', 'Please sign in again.')
-    } else if (status === 403) {
-      showToast('Access denied', 'You do not have permission to do that.')
-    } else if (status === 404) {
-      showToast('Not found', 'The requested resource was not found.')
-    } else if (status === 422) {
-      showToast('Validation error', message)
-    } else if (status && status >= 500) {
-      showToast('Server error', 'Our team has been notified. Please try again later.')
+      uiStore?.error('Session expired', 'Please sign in again.')
     }
+    // Other HTTP errors (403, 404, 422, 500+) are handled contextually
+    // by views and stores with more specific messages.
+    // The interceptor only catches critical/unhandled cases above.
 
     return Promise.reject(error)
   }

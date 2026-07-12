@@ -23,7 +23,12 @@ export const useAuthStore = defineStore('auth', () => {
       localStorage.setItem('user', JSON.stringify(res.data))
       api.defaults.headers.common['Authorization'] = `Bearer ${token.value}`
       return res.data
-    } catch {
+    } catch (e) {
+      const status = e?.response?.status
+      if (status !== 401 && status !== 403 && token.value) {
+        console.warn('fetchUser failed; keeping existing session for resilience.', status)
+        return user.value
+      }
       logout()
       return null
     }
@@ -31,7 +36,9 @@ export const useAuthStore = defineStore('auth', () => {
 
   function logout() {
     if (token.value) {
-      api.post('/logout').catch(() => {})
+      api.post('/logout').catch((err) => {
+        console.warn('Logout API call failed:', err)
+      })
     }
     token.value = ''
     user.value = null

@@ -2,13 +2,18 @@
 import { ref, onMounted } from 'vue'
 import { useRoute, RouterLink } from 'vue-router'
 import api from '../services/api'
+import { useUiStore } from '../stores/ui'
+import { formatPrice } from '../utils/helpers'
 
 const route = useRoute()
+const uiStore = useUiStore()
 const order = ref(null)
 const loading = ref(true)
 const submitting = ref(false)
 const actionError = ref('')
 const actionSuccess = ref('')
+const actionType = ref('')
+const reasonText = ref('')
 
 onMounted(async () => {
   try {
@@ -16,43 +21,58 @@ onMounted(async () => {
     order.value = res.data
   } catch (e) {
     console.error('Failed to load order', e)
+    uiStore.error('Order', 'Failed to load order details.')
   } finally {
     loading.value = false
   }
 })
 
-async function requestCancel() {
-  if (!order.value) return
-  const reason = prompt('Please provide a reason for cancellation:')
-  if (reason === null) return
-
-  submitting.value = true
+function openCancelForm() {
+  actionType.value = 'cancel'
+  reasonText.value = ''
   actionError.value = ''
   actionSuccess.value = ''
-  try {
-    await api.put(`/orders/${order.value.id}/cancel`, { reason })
-    actionSuccess.value = 'Cancellation requested. We will review it shortly.'
-    order.value.status = 'cancellation_requested'
-  } catch (e) {
-    actionError.value = e.response?.data?.message || 'Failed to request cancellation.'
-  } finally {
-    submitting.value = false
-  }
 }
 
-async function requestReturn() {
-  if (!order.value) return
-  const reason = prompt('Please provide a reason for return:')
-  if (reason === null) return
+function openReturnForm() {
+  actionType.value = 'return'
+  reasonText.value = ''
+  actionError.value = ''
+  actionSuccess.value = ''
+}
+
+function closeForm() {
+  actionType.value = ''
+  reasonText.value = ''
+}
+
+async function submitAction() {
+  if (!reasonText.value.trim()) {
+    actionError.value = 'Please provide a reason.'
+    return
+  }
+
   submitting.value = true
   actionError.value = ''
   actionSuccess.value = ''
+
   try {
-    await api.put(`/orders/${order.value.id}/return`, { reason })
-    actionSuccess.value = 'Return requested. Support will contact you.'
-    order.value.status = 'return_requested'
+    if (actionType.value === 'cancel') {
+      await api.put(`/orders/${order.value.id}/cancel`, { reason: reasonText.value })
+      actionSuccess.value = 'Cancellation requested. We will review it shortly.'
+      order.value.status = 'cancellation_requested'
+      uiStore.success('Cancellation requested', 'We will review it shortly.')
+    } else {
+      await api.put(`/orders/${order.value.id}/return`, { reason: reasonText.value })
+      actionSuccess.value = 'Return requested. Support will contact you.'
+      order.value.status = 'return_requested'
+      uiStore.success('Return requested', 'Support will contact you.')
+    }
+    actionType.value = ''
   } catch (e) {
-    actionError.value = e.response?.data?.message || 'Failed to request return.'
+    const msg = e.response?.data?.message || `Failed to request ${actionType.value === 'cancel' ? 'cancellation' : 'return'}.`
+    actionError.value = msg
+    uiStore.error(`${actionType.value === 'cancel' ? 'Cancellation' : 'Return'} failed`, msg)
   } finally {
     submitting.value = false
   }
@@ -85,9 +105,33 @@ async function requestReturn() {
           </div>
         </div>
 
-        <div v-if="actionError" class="p-4 bg-red-50 border border-red-200 text-red-700 rounded-md text-sm">
-          {{ actionError }}
+        <!-- Reason form -->
+        <div v-if="actionType" class="card-surface p-5">
+          <h2 class="font-semibold text-slate-900 mb-3">
+            {{ actionType === 'cancel' ? 'Request Cancellation' : 'Request Return' }}
+          </h2>
+          <p class="text-sm text-slate-500 mb-4">
+            {{ actionType === 'cancel' ? 'Please provide a reason for cancellation:' : 'Please provide a reason for return:' }}
+          </p>
+          <textarea
+            v-model="reasonText"
+            class="input-field w-full"
+            rows="3"
+            placeholder="Describe your reason..."
+          ></textarea>
+          <div v-if="actionError" class="mt-3 p-3 bg-red-50 border border-red-200 text-red-700 rounded-md text-sm">
+            {{ actionError }}
+          </div>
+          <div class="flex gap-2 mt-4">
+            <button type="button" class="btn-primary" :disabled="submitting" @click="submitAction">
+              {{ submitting ? 'Submitting...' : 'Submit' }}
+            </button>
+            <button type="button" class="btn-secondary" :disabled="submitting" @click="closeForm">
+              Cancel
+            </button>
+          </div>
         </div>
+
         <div v-if="actionSuccess" class="p-4 bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-md text-sm">
           {{ actionSuccess }}
         </div>
@@ -105,11 +149,11 @@ async function requestReturn() {
           <div class="space-y-3">
             <p class="text-sm font-semibold text-slate-900">Request action</p>
             <p class="text-xs text-slate-500">Use this section to request a cancellation or return.</p>
-            <button type="button" class="btn-secondary w-full" :disabled="submitting" @click="requestCancel">
-              {{ submitting ? 'Submitting...' : 'Request Cancellation' }}
+            <button type="button" class="btn-secondary w-full" :disabled="submitting || !!actionType" @click="openCancelForm">
+              Request Cancellation
             </button>
-            <button type="button" class="btn-secondary w-full" :disabled="submitting" @click="requestReturn">
-              {{ submitting ? 'Submitting...' : 'Request Return' }}
+            <button type="button" class="btn-secondary w-full" :disabled="submitting || !!actionType" @click="openReturnForm">
+              Request Return
             </button>
           </div>
         </div>

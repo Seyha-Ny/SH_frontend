@@ -1,11 +1,20 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import api from '../services/api'
+import { useUiStore } from './ui'
 
 export const useNotificationStore = defineStore('notifications', () => {
   const unreadCount = ref(0)
   const items = ref([])
   const loading = ref(false)
+
+  function getUi() {
+    try {
+      return useUiStore()
+    } catch {
+      return null
+    }
+  }
 
   async function loadUnreadCount() {
     try {
@@ -24,6 +33,7 @@ export const useNotificationStore = defineStore('notifications', () => {
       unreadCount.value = items.value.filter((n) => !n.read_at).length
     } catch {
       items.value = []
+      getUi()?.error('Notifications', 'Failed to load notifications.')
     } finally {
       loading.value = false
     }
@@ -35,8 +45,9 @@ export const useNotificationStore = defineStore('notifications', () => {
       const notification = items.value.find((n) => n.id === notificationId)
       if (notification) notification.read_at = new Date().toISOString()
       unreadCount.value = Math.max(0, unreadCount.value - 1)
-    } catch {
-      // ignore
+    } catch (e) {
+      getUi()?.error('Notifications', e.response?.data?.message || 'Failed to mark notification as read.')
+      throw e
     }
   }
 
@@ -49,8 +60,9 @@ export const useNotificationStore = defineStore('notifications', () => {
       )
       items.value = items.value.map((n) => ({ ...n, read_at: n.read_at || new Date().toISOString() }))
       unreadCount.value = 0
-    } catch {
-      // ignore
+    } catch (e) {
+      getUi()?.error('Notifications', 'Failed to mark all as read.')
+      throw e
     }
   }
 

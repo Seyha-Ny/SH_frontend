@@ -2,10 +2,12 @@
 import { ref, onMounted, computed } from 'vue'
 import api from '../services/api'
 import { useAuthStore } from '../stores/auth'
+import { useUiStore } from '../stores/ui'
 import { useI18n } from 'vue-i18n'
 import { getImageUrl, getCdnImageUrl } from '../utils/helpers'
 
 const authStore = useAuthStore()
+const uiStore = useUiStore()
 const { t } = useI18n()
 const loading = ref(true)
 const error = ref('')
@@ -58,6 +60,7 @@ async function updateProfile() {
     authStore.user = res.data
     localStorage.setItem('user', JSON.stringify(res.data))
     success.value = t('profile.profileUpdated')
+    uiStore.success('Profile', 'Profile updated successfully.')
     setTimeout(() => (success.value = ''), 3000)
   } catch (e) {
     error.value = e.response?.data?.message || 'Failed to update profile.'
@@ -77,6 +80,7 @@ async function changePassword() {
     await api.put('/change-password', passwordForm.value)
     passwordForm.value = { current_password: '', password: '', password_confirmation: '' }
     success.value = t('profile.passwordChanged')
+    uiStore.success('Password', 'Password changed successfully.')
     setTimeout(() => (success.value = ''), 3000)
   } catch (e) {
     error.value = e.response?.data?.message || 'Failed to change password.'
@@ -110,6 +114,7 @@ async function uploadAvatar() {
     avatarPreview.value = avatarUrl.value
     avatarFile.value = null
     success.value = t('profile.photoUpdated')
+    uiStore.success('Profile', 'Photo updated successfully.')
     setTimeout(() => (success.value = ''), 3000)
   } catch (e) {
     error.value = e.response?.data?.message || 'Failed to upload avatar.'
@@ -127,6 +132,7 @@ async function removeAvatar() {
     localStorage.setItem('user', JSON.stringify(authStore.user))
     avatarPreview.value = ''
     success.value = t('profile.photoRemoved')
+    uiStore.success('Profile', 'Photo removed successfully.')
     setTimeout(() => (success.value = ''), 3000)
   } catch (e) {
     error.value = e.response?.data?.message || 'Failed to remove avatar.'
@@ -176,7 +182,7 @@ async function removeAvatar() {
 
         <div class="card-surface p-6 shadow-sm card-hover hover:border-indigo-100">
           <h2 class="text-xl font-bold text-slate-900 mb-5">Update Profile</h2>
-          <div class="space-y-4">
+          <form class="space-y-4" @submit.prevent="updateProfile">
             <div>
               <label class="block text-sm font-medium text-slate-700 mb-1.5">Name</label>
               <input v-model="form.name" type="text" class="input-field" />
@@ -190,18 +196,18 @@ async function removeAvatar() {
               <input v-model="form.telegram_chat_id" type="text" class="input-field" placeholder="123456789" />
               <p class="text-xs text-slate-400 mt-1.5">Optional. Receive order notifications via Telegram.</p>
             </div>
-            <button @click="updateProfile" :disabled="submitting" class="btn-primary">Save Changes</button>
-          </div>
+            <button type="submit" :disabled="submitting" class="btn-primary">Save Changes</button>
+          </form>
         </div>
 
         <div class="card-surface p-6 shadow-sm card-hover hover:border-indigo-100">
           <h2 class="text-xl font-bold text-slate-900 mb-5">Change Password</h2>
-          <div class="space-y-4">
+          <form class="space-y-4" @submit.prevent="changePassword">
             <div>
               <label class="block text-sm font-medium text-slate-700 mb-1.5">Current Password</label>
               <div class="relative">
-                <input :type="showCurrentPassword ? 'text' : 'password'" v-model="passwordForm.current_password" class="input-field pr-11" placeholder="Enter current password" />
-                <button type="button" @click="showCurrentPassword = !showCurrentPassword" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-all">
+                <input :type="showCurrentPassword ? 'text' : 'password'" v-model="passwordForm.current_password" class="input-field pr-11" placeholder="Enter current password" autocomplete="current-password" />
+                <button type="button" @click="showCurrentPassword = !showCurrentPassword" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-all" :aria-label="showCurrentPassword ? 'Hide current password' : 'Show current password'">
                   <svg v-if="showCurrentPassword" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l-3.293-3.293m7.536 7.536l3.293 3.293M3 3l18 18"/></svg>
                   <svg v-else class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.543 7-1.275 4.057-5.065 7-9.543 7-4.477 0-8.268-2.943-9.543-7z"/></svg>
                 </button>
@@ -210,8 +216,8 @@ async function removeAvatar() {
             <div>
               <label class="block text-sm font-medium text-slate-700 mb-1.5">New Password</label>
               <div class="relative">
-                <input :type="showNewPassword ? 'text' : 'password'" v-model="passwordForm.password" class="input-field pr-11" placeholder="Min 6 characters" />
-                <button type="button" @click="showNewPassword = !showNewPassword" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-all">
+                <input :type="showNewPassword ? 'text' : 'password'" v-model="passwordForm.password" class="input-field pr-11" placeholder="Min 6 characters" autocomplete="new-password" />
+                <button type="button" @click="showNewPassword = !showNewPassword" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-all" :aria-label="showNewPassword ? 'Hide new password' : 'Show new password'">
                   <svg v-if="showNewPassword" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l-3.293-3.293m7.536 7.536l3.293 3.293M3 3l18 18"/></svg>
                   <svg v-else class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.543 7-1.275 4.057-5.065 7-9.543 7-4.477 0-8.268-2.943-9.543-7z"/></svg>
                 </button>
@@ -220,15 +226,15 @@ async function removeAvatar() {
             <div>
               <label class="block text-sm font-medium text-slate-700 mb-1.5">Confirm New Password</label>
               <div class="relative">
-                <input :type="showConfirmPassword ? 'text' : 'password'" v-model="passwordForm.password_confirmation" class="input-field pr-11" placeholder="Confirm your password" />
-                <button type="button" @click="showConfirmPassword = !showConfirmPassword" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-all">
+                <input :type="showConfirmPassword ? 'text' : 'password'" v-model="passwordForm.password_confirmation" class="input-field pr-11" placeholder="Confirm your password" autocomplete="new-password" />
+                <button type="button" @click="showConfirmPassword = !showConfirmPassword" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-all" :aria-label="showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'">
                   <svg v-if="showConfirmPassword" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l-3.293-3.293m7.536 7.536l3.293 3.293M3 3l18 18"/></svg>
                   <svg v-else class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.543 7-1.275 4.057-5.065 7-9.543 7-4.477 0-8.268-2.943-9.543-7z"/></svg>
                 </button>
               </div>
             </div>
-            <button @click="changePassword" :disabled="submitting" class="btn-primary">Update Password</button>
-          </div>
+            <button type="submit" :disabled="submitting" class="btn-primary">Update Password</button>
+          </form>
         </div>
       </div>
     </div>
