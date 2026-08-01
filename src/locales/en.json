@@ -76,7 +76,9 @@
     "reset": "Reset",
     "noProducts": "No products found",
     "noProductsSubtitle": "Try adjusting your filters or browse all products.",
-    "clearFilters": "Clear Filters"
+    "clearFilters": "Clear Filters",
+    "errorTitle": "Something went wrong",
+    "retry": "Try again"
   },
   "productDetail": {
     "home": "Home",
@@ -153,7 +155,7 @@
     "password": "Password",
     "fullName": "Full Name",
     "confirmPassword": "Confirm Password",
-    "emailPlaceholder": "you@example.com",
+    "emailPlaceholder": "you{'@'}example.com",
     "namePlaceholder": "John Doe",
     "passwordPlaceholder": "Min 6 characters",
     "confirmPasswordPlaceholder": "Confirm your password",

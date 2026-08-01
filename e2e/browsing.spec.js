@@ -51,5 +51,11 @@ test.describe('Browsing products', () => {
 
     // Should navigate to product detail page
     await expect(page).toHaveURL(/\/products\/1/)
+
+    // Product content actually renders — this guards against the
+    // /api/products/:id/reviews mock trap: if reviews 404'd, the Promise.all in
+    // ProductDetail.vue would reject and the page would stay on its skeleton.
+    await expect(page.locator('h1')).toContainText('Wireless Headphones', { timeout: 5000 })
+    await expect(page.getByText('Add to Cart').first()).toBeVisible()
   })
 })

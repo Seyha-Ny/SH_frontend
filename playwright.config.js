@@ -17,6 +17,7 @@ export default defineConfig({
     command: 'npx vite build && npx vite preview --host 0.0.0.0 --port 5174',
     url: 'http://localhost:5174',
     reuseExistingServer: !process.env.CI,
-    timeout: 15000,
+    // The build step (npx startup + PWA workbox generation) can take ~16s locally.
+    timeout: 90000,
   },
 })

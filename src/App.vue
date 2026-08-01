@@ -111,6 +111,7 @@
       </transition>
     </Teleport>
 
+    <LoadingBar />
     <Toast />
   </div>
 </template>
@@ -124,6 +125,7 @@ import Navbar from './components/Navbar.vue'
 import Sidebar from './components/Sidebar.vue'
 import Footer from './components/Footer.vue'
 import Toast from './components/Toast.vue'
+import LoadingBar from './components/LoadingBar.vue'
 import { useOnlineStatus } from './composables/useOnlineStatus'
 import { setPageHead } from './utils/seo'
 
@@ -163,12 +165,14 @@ function updateSEO(route) {
   })
 }
 
-// Update head on route change
+// Scroll to top and update head on route change
 watch(
   () => route.fullPath,
   () => {
     updateSEO(route)
     mobileOpen.value = false
+    // Smooth scroll to top with progressive enhancement
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   },
   { immediate: true }
 )

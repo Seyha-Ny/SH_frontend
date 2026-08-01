@@ -4,8 +4,11 @@ import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 import api from '../services/api'
 import { formatPrice } from '../utils/helpers'
+import { setPageHead } from '../utils/seo'
 import { useUiStore } from '../stores/ui'
+import BaseSkeleton from '../components/BaseSkeleton.vue'
 
+const { t, locale } = useI18n()
 const orders = ref([])
 const loading = ref(true)
 const statusFilter = ref('')
@@ -14,7 +17,6 @@ const perPage = ref(10)
 const lastPage = ref(1)
 const total = ref(0)
 let refreshTimer = null
-const { t } = useI18n()
 const uiStore = useUiStore()
 
 const statusMap = {
@@ -35,6 +37,21 @@ const localStatusFilter = computed({
   },
 })
 
+// SEO
+onMounted(() => {
+  setPageHead({
+    title: t('seo.orders'),
+    description: t('seo.ordersDesc'),
+  })
+})
+
+watch(locale, () => {
+  setPageHead({
+    title: t('seo.orders'),
+    description: t('seo.ordersDesc'),
+  })
+})
+
 watch(statusFilter, () => {
   loadOrders()
 })
@@ -42,13 +59,8 @@ watch(statusFilter, () => {
 async function loadOrders() {
   loading.value = true
   try {
-    const params = {
-      page: page.value,
-      per_page: perPage.value,
-    }
-    if (statusFilter.value) {
-      params.status = statusFilter.value
-    }
+    const params = { page: page.value, per_page: perPage.value }
+    if (statusFilter.value) params.status = statusFilter.value
     const res = await api.get('/orders', { params })
     orders.value = res.data.data ?? res.data
     lastPage.value = res.data.last_page ?? 1
@@ -107,11 +119,14 @@ function printInvoice(order) {
   <div class="page-container">
     <h1 class="text-3xl font-bold text-slate-900 mb-6">{{ $t('orders.title') }}</h1>
 
+    <!-- Stats cards -->
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
       <div class="card-surface p-5 card-hover hover:border-indigo-100">
         <p class="text-sm text-slate-500">{{ $t('orders.totalOrders') }}</p>
         <p class="text-2xl font-bold text-slate-900">{{ total }}</p>
-        <div class="mt-2 w-full h-1 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-indigo-500 rounded-full" style="width: 60%"></div></div>
+        <div class="mt-2 w-full h-1 bg-slate-100 rounded-full overflow-hidden">
+          <div class="h-full bg-indigo-500 rounded-full" style="width: 60%"></div>
+        </div>
       </div>
       <div class="card-surface p-5 card-hover hover:border-indigo-100">
         <p class="text-sm text-slate-500">{{ $t('orders.totalSpent') }}</p>
@@ -127,8 +142,9 @@ function printInvoice(order) {
 
     <h2 class="text-2xl font-bold text-slate-900 mb-4">{{ $t('orders.recentOrders') }}</h2>
 
+    <!-- Filter -->
     <div class="flex flex-col sm:flex-row gap-3 mb-6">
-      <select v-model="localStatusFilter" class="input-field">
+      <select v-model="localStatusFilter" class="input-field sm:max-w-xs">
         <option value="">{{ $t('orders.allStatuses') }}</option>
         <option value="pending">{{ $t('orders.pending') }}</option>
         <option value="completed">{{ $t('orders.completed') }}</option>
@@ -138,28 +154,16 @@ function printInvoice(order) {
       </select>
     </div>
 
+    <!-- Loading skeleton -->
     <div v-if="loading" class="space-y-4">
-      <div v-for="n in 3" :key="n" class="card-surface p-5 animate-pulse">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div class="space-y-3 flex-1">
-            <div class="flex items-center gap-3">
-              <div class="skeleton h-5 w-28"></div>
-              <div class="skeleton h-5 w-24 rounded-full"></div>
-            </div>
-            <div class="skeleton h-4 w-48"></div>
-            <div class="skeleton h-4 w-36"></div>
-            <div class="skeleton h-6 w-20"></div>
-          </div>
-          <div class="flex gap-2">
-            <div class="skeleton h-9 w-24 rounded-xl"></div>
-            <div class="skeleton h-9 w-28 rounded-xl"></div>
-            <div class="skeleton h-9 w-28 rounded-xl"></div>
-          </div>
-        </div>
-      </div>
+      <BaseSkeleton v-for="n in 3" :key="n" variant="list-item" />
     </div>
+
+    <!-- Orders list -->
     <div v-else-if="orders.length" class="space-y-4">
-      <div v-for="order in orders" :key="order.id" class="card-surface p-5 card-hover">
+      <div v-for="(order, idx) in orders" :key="order.id"
+        class="card-surface p-5 card-hover animate-slide-up"
+        :class="'stagger-' + ((idx % 6) + 1)">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div class="flex items-center gap-3 mb-1">
@@ -167,28 +171,43 @@ function printInvoice(order) {
               <span class="badge" :class="statusClass(order.status)">{{ statusLabel(order.status) }}</span>
             </div>
             <p class="text-sm text-slate-500">{{ new Date(order.created_at).toLocaleDateString() }} · {{ order.items?.length || 0 }} {{ $t('orders.items') }}</p>
-            <p v-if="order.tracking_number" class="text-sm text-slate-500">{{ $t('orders.tracking') }}: {{ order.tracking_number }}</p>
+            <p v-if="order.tracking_number" class="text-xs text-slate-500 font-mono">{{ $t('orders.tracking') }}: {{ order.tracking_number }}</p>
             <p class="font-bold text-lg text-indigo-600 mt-1">{{ formatPrice(order.total) }}</p>
           </div>
-          <div class="flex gap-2">
-            <RouterLink :to="`/orders/${order.id}`" class="btn-secondary" style="width: auto;">{{ $t('orders.viewDetails') }}</RouterLink>
-            <button type="button" class="btn-secondary" style="width: auto;" @click="printInvoice(order)">{{ $t('orders.printInvoice') }}</button>
-            <RouterLink :to="`/orders/${order.id}/actions`" class="btn-secondary" style="width: auto;">{{ $t('orders.requestAction') }}</RouterLink>
+          <div class="flex gap-2 flex-wrap">
+            <RouterLink :to="`/orders/${order.id}`" class="btn-secondary">{{ $t('orders.viewDetails') }}</RouterLink>
+            <button type="button" class="btn-secondary" @click="printInvoice(order)">{{ $t('orders.printInvoice') }}</button>
+            <RouterLink :to="`/orders/${order.id}/actions`" class="btn-secondary">{{ $t('orders.requestAction') }}</RouterLink>
           </div>
         </div>
       </div>
     </div>
+
+    <!-- Empty state -->
     <div v-else class="empty-state">
-      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/></svg>
-      <p class="text-lg font-medium">{{ $t('orders.noOrders') }}</p>
-      <p class="text-sm">{{ $t('orders.noOrdersSubtitle') }}</p>
-      <RouterLink to="/products" class="btn-primary mt-4">{{ $t('orders.startShopping') }}</RouterLink>
+      <svg class="w-20 h-20 text-slate-200 mb-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+      </svg>
+      <p class="text-lg font-medium text-slate-700">{{ $t('orders.noOrders') }}</p>
+      <p class="text-sm text-slate-400 mt-1">{{ $t('orders.noOrdersSubtitle') }}</p>
+      <RouterLink to="/products" class="btn-primary mt-6 px-6 py-2.5">{{ $t('orders.startShopping') }}</RouterLink>
     </div>
 
+    <!-- Pagination -->
     <div v-if="!loading && totalPages > 1" class="flex items-center justify-between mt-6">
-      <button type="button" class="btn-secondary" :disabled="page <= 1" @click="prevPage">{{ $t('orders.previous') }}</button>
+      <button type="button" class="btn-secondary" :disabled="page <= 1" @click="prevPage">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/>
+        </svg>
+        {{ $t('orders.previous') }}
+      </button>
       <p class="text-sm text-slate-600">{{ $t('orders.page') }} {{ page }} of {{ totalPages }}</p>
-      <button type="button" class="btn-secondary" :disabled="page >= totalPages" @click="nextPage">{{ $t('orders.next') }}</button>
+      <button type="button" class="btn-secondary" :disabled="page >= totalPages" @click="nextPage">
+        {{ $t('orders.next') }}
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/>
+        </svg>
+      </button>
     </div>
   </div>
 </template>

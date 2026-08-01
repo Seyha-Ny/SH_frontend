@@ -1,5 +1,24 @@
 <script setup>
+import { onMounted, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
+import { setPageHead } from '../utils/seo'
+
+const { t, locale } = useI18n()
+
+onMounted(() => {
+  setPageHead({
+    title: t('seo.about'),
+    description: t('seo.aboutDesc'),
+  })
+})
+
+watch(locale, () => {
+  setPageHead({
+    title: t('seo.about'),
+    description: t('seo.aboutDesc'),
+  })
+})
 </script>
 
 <template>
@@ -8,9 +27,7 @@ import { RouterLink } from 'vue-router'
       <div class="relative bg-gradient-to-br from-orange-600 via-orange-700 to-red-700 px-8 py-12 md:px-16 md:py-20 text-white">
         <div class="relative z-10 max-w-2xl">
           <h1 class="text-3xl md:text-4xl font-bold tracking-tight">{{ $t('about.title') }}</h1>
-          <p class="mt-3 text-orange-100 md:text-lg">
-            {{ $t('about.subtitle') }}
-          </p>
+          <p class="mt-3 text-orange-100 md:text-lg">{{ $t('about.subtitle') }}</p>
         </div>
         <div class="absolute inset-0 opacity-10">
           <div class="absolute top-10 right-10 w-72 h-72 bg-white rounded-full blur-3xl"></div>
@@ -21,9 +38,7 @@ import { RouterLink } from 'vue-router'
       <div class="p-6 md:p-10 space-y-6">
         <section class="space-y-3">
           <h2 class="text-2xl font-bold text-slate-900">{{ $t('about.whoWeAre') }}</h2>
-          <p class="text-base text-slate-700 leading-relaxed">
-            {{ $t('about.whoWeAreText') }}
-          </p>
+          <p class="text-base text-slate-700 leading-relaxed">{{ $t('about.whoWeAreText') }}</p>
         </section>
 
         <section class="space-y-4">
@@ -55,14 +70,10 @@ import { RouterLink } from 'vue-router'
 
         <section class="space-y-3">
           <h2 class="text-2xl font-bold text-slate-900">{{ $t('about.ourMission') }}</h2>
-          <p class="text-base text-slate-700 leading-relaxed">
-            {{ $t('about.missionText') }}
-          </p>
+          <p class="text-base text-slate-700 leading-relaxed">{{ $t('about.missionText') }}</p>
         </section>
 
-        <div class="pt-4">
-          <RouterLink to="/" class="btn-primary">{{ $t('about.backToShop') }}</RouterLink>
-        </div>
+        <div class="pt-4"><RouterLink to="/" class="btn-primary">{{ $t('about.backToShop') }}</RouterLink></div>
       </div>
     </div>
   </div>

@@ -5,7 +5,7 @@
     </p>
     <h1 class="mt-2 text-2xl font-bold text-slate-900 tracking-tight">Page not found</h1>
     <p class="mt-2 text-sm text-slate-500 max-w-sm">
-      The page you’re looking for doesn’t exist or may have been moved.
+      The page you're looking for doesn't exist or may have been moved.
     </p>
     <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
       <RouterLink to="/" class="btn-primary px-6 py-2.5">Go Home</RouterLink>
@@ -15,5 +15,25 @@
 </template>
 
 <script setup>
+import { onMounted, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { setPageHead } from '../utils/seo'
+
+const { t, locale } = useI18n()
+
+onMounted(() => {
+  setPageHead({
+    title: t('seo.notFound'),
+    description: t('seo.notFoundDesc'),
+  })
+})
+
+watch(locale, () => {
+  setPageHead({
+    title: t('seo.notFound'),
+    description: t('seo.notFoundDesc'),
+  })
+})
+
 defineOptions({ name: 'NotFound' })
 </script>

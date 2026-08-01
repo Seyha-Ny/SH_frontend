@@ -24,18 +24,35 @@ function logToConsole(method, url, status, data) {
   }
 }
 
+// --- Loading bar helpers ---
+function showLoadingBar() {
+  window.__loadingBar?.show()
+}
+
+function hideLoadingBar() {
+  window.__loadingBar?.hide()
+}
+
 api.interceptors.request.use(
   (config) => {
     if (import.meta.env.DEV) {
       console.debug(`[API] ➡ ${(config.method || 'get').toUpperCase()} ${config.url}`, config.params || config.data || '')
     }
+    // Don't show loading bar for health-check retries
+    if (!config.__RETRY_CHECK) {
+      showLoadingBar()
+    }
     return config
   },
-  (error) => Promise.reject(error)
+  (error) => {
+    hideLoadingBar()
+    return Promise.reject(error)
+  }
 )
 
 api.interceptors.response.use(
   (response) => {
+    hideLoadingBar()
     logToConsole(
       response.config.method || 'get',
       response.config.url || '',
@@ -45,6 +62,7 @@ api.interceptors.response.use(
     return response
   },
   (error) => {
+    hideLoadingBar()
     const config = error.config || {}
 
     // Health-check retries suppress interceptor toasts — the caller handles feedback

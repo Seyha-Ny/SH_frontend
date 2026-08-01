@@ -147,6 +147,35 @@ export async function setupMockApi(page, { authenticated = false, cartItems = []
       return
     }
 
+    // Product price range (must be checked BEFORE the /api/products/:id detail
+    // matcher below, otherwise "price-range" is parsed as a numeric id → 404)
+    if (path === '/api/products/price-range') {
+      const prices = MOCK_PRODUCTS.map((p) => Number(p.price)).filter((n) => Number.isFinite(n))
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          min: prices.length ? Math.min(...prices) : 0,
+          max: prices.length ? Math.max(...prices) : 0,
+        }),
+      })
+      return
+    }
+
+    // Product reviews (must be checked BEFORE the /api/products/:id detail matcher,
+    // otherwise "1/reviews" is parsed as a numeric id → 404 and ProductDetail.vue's
+    // Promise.all rejects → page stuck on its loading skeleton)
+    const reviewsMatch = path.match(/^\/api\/products\/(\d+)\/reviews$/)
+    if (reviewsMatch) {
+      const id = parseInt(reviewsMatch[1], 10)
+      const product = MOCK_PRODUCTS.find((p) => p.id === id)
+      const reviews = product
+        ? [{ id: 1, product_id: id, rating: 5, comment: 'Great product, highly recommended!', approved: true, user: { id: 1, name: 'Test User' }, created_at: '2025-06-10T09:00:00Z' }]
+        : []
+      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(reviews) })
+      return
+    }
+
     // Product detail
     if (path.startsWith('/api/products/')) {
       const id = parseInt(path.split('/').pop(), 10)

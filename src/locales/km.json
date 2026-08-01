@@ -76,7 +76,9 @@
     "reset": "កំណត់ឡើងវិញ",
     "noProducts": "រកមិនឃើញផលិតផលទេ",
     "noProductsSubtitle": "សូមព្យាយាមកែតម្រូវតម្រងរបស់អ្នក ឬរកមើលផលិតផលទាំងអស់។",
-    "clearFilters": "សម្អាតតម្រង"
+    "clearFilters": "សម្អាតតម្រង",
+    "errorTitle": "មានបញ្ហាកើតឡើង",
+    "retry": "ព្យាយាមម្តងទៀត"
   },
   "productDetail": {
     "home": "ទំព័រដើម",
@@ -153,7 +155,7 @@
     "password": "ពាក្យសម្ងាត់",
     "fullName": "ឈ្មោះពេញ",
     "confirmPassword": "បញ្ជាក់ពាក្យសម្ងាត់",
-    "emailPlaceholder": "you@example.com",
+    "emailPlaceholder": "you{'@'}example.com",
     "namePlaceholder": "John Doe",
     "passwordPlaceholder": "យ៉ាងតិច ៦ តួអក្សរ",
     "confirmPasswordPlaceholder": "បញ្ជាក់ពាក្យសម្ងាត់របស់អ្នក",

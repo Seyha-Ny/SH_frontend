@@ -25,7 +25,7 @@
         <p class="px-3 mb-2 text-[11px] font-semibold uppercase tracking-widest text-slate-400">{{ $t('sidebar.main') }}
         </p>
         <RouterLink to="/"
-          class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 group btn-press relative"
+          class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 group btn-press sidebar-link"
           :class="isActive('/') ? 'bg-[#FFF0EE] text-[#FF4B3E]' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'">
           <div class="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-5 rounded-full transition-all duration-200"
             :class="isActive('/') ? 'bg-[#FF4B3E]' : 'bg-transparent'" />
@@ -37,7 +37,7 @@
           <span>{{ $t('sidebar.home') }}</span>
         </RouterLink>
         <RouterLink to="/products"
-          class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 group btn-press relative"
+          class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 group btn-press sidebar-link"
           :class="isActive('/products') ? 'bg-[#FFF0EE] text-[#FF4B3E]' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'">
           <div class="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-5 rounded-full transition-all duration-200"
             :class="isActive('/products') ? 'bg-[#FF4B3E]' : 'bg-transparent'" />
@@ -49,7 +49,7 @@
           <span>{{ $t('sidebar.shop') }}</span>
         </RouterLink>
         <RouterLink to="/wishlist"
-          class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 group btn-press relative"
+          class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 group btn-press sidebar-link"
           :class="isActive('/wishlist') ? 'bg-[#FFF0EE] text-[#FF4B3E]' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'">
           <div class="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-5 rounded-full transition-all duration-200"
             :class="isActive('/wishlist') ? 'bg-[#FF4B3E]' : 'bg-transparent'" />
@@ -64,7 +64,7 @@
             }}</span>
         </RouterLink>
         <RouterLink to="/cart"
-          class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 group btn-press relative"
+          class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 group btn-press sidebar-link"
           :class="isActive('/cart') ? 'bg-[#FFF0EE] text-[#FF4B3E]' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'">
           <div class="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-5 rounded-full transition-all duration-200"
             :class="isActive('/cart') ? 'bg-[#FF4B3E]' : 'bg-transparent'" />
@@ -83,7 +83,7 @@
         <p class="px-3 mb-2 text-[11px] font-semibold uppercase tracking-widest text-slate-400">{{ $t('sidebar.info') }}
         </p>
         <RouterLink to="/about"
-          class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 group btn-press relative"
+          class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 group btn-press sidebar-link"
           :class="isActive('/about') ? 'bg-[#FFF0EE] text-[#FF4B3E]' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'">
           <div class="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-5 rounded-full transition-all duration-200"
             :class="isActive('/about') ? 'bg-[#FF4B3E]' : 'bg-transparent'" />
@@ -95,7 +95,7 @@
           <span>{{ $t('sidebar.about') }}</span>
         </RouterLink>
         <RouterLink to="/contact"
-          class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 group btn-press relative"
+          class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 group btn-press sidebar-link"
           :class="isActive('/contact') ? 'bg-[#FFF0EE] text-[#FF4B3E]' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'">
           <div class="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-5 rounded-full transition-all duration-200"
             :class="isActive('/contact') ? 'bg-[#FF4B3E]' : 'bg-transparent'" />
@@ -114,7 +114,7 @@
 
         <template v-if="authStore.isAuthenticated">
           <RouterLink to="/orders"
-            class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 group btn-press relative"
+            class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 group btn-press sidebar-link"
             :class="isActive('/orders') ? 'bg-[#FFF0EE] text-[#FF4B3E]' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'">
             <div class="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-5 rounded-full transition-all duration-200"
               :class="isActive('/orders') ? 'bg-[#FF4B3E]' : 'bg-transparent'" />
@@ -126,7 +126,7 @@
             <span>{{ $t('sidebar.myOrders') }}</span>
           </RouterLink>
           <button @click="logout"
-            class="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-sm font-medium text-red-600 hover:bg-red-50 transition-all duration-200 group btn-press relative">
+            class="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-sm font-medium text-red-600 hover:bg-red-50 transition-all duration-200 group btn-press sidebar-link">
             <div class="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-5 rounded-full bg-transparent" />
             <svg class="w-[18px] h-[18px] shrink-0 transition-transform duration-200 group-hover:scale-110" fill="none"
               stroke="currentColor" viewBox="0 0 24 24">

@@ -140,7 +140,7 @@ test.describe('Order Actions flow', () => {
     await page.getByText('Submit').click()
 
     // Should show validation error
-    await expect(page.getByText('Please provide a reason.')).toBeVisible()
+    await expect(page.getByText('Please provide a reason for your request.')).toBeVisible()
   })
 
   test('submits cancellation request successfully', async ({ page }) => {

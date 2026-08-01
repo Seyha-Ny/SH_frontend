@@ -45,8 +45,8 @@ test.describe('Checkout flow', () => {
     const payButton = page.locator('button:has-text("Proceed to Payment")')
     await payButton.click()
 
-    // Should show validation error
-    await expect(page.getByText('Please fill in all shipping details').first()).toBeVisible({ timeout: 5000 })
+    // Should show validation error (app shows a global error message listing the invalid fields)
+    await expect(page.getByText('Please fix the highlighted fields below.').first()).toBeVisible({ timeout: 5000 })
   })
 
   test('submits order with valid shipping details and redirects to Stripe', async ({ page }) => {

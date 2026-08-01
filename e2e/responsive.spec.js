@@ -72,11 +72,13 @@ test.describe('Mobile responsive layout', () => {
     await expect(page.getByText('Price range').first()).toBeVisible()
 
     // Close using the X button
-    const closeBtn = page.locator('.fixed.inset-0.z-50 button').first()
+    // Scope to the filter drawer (has lg:hidden) — the bare .fixed.inset-0.z-50
+    // selector also matches the Toast container.
+    const closeBtn = page.locator('.fixed.inset-0.z-50.lg\\:hidden button').first()
     await closeBtn.click()
 
     // Filter drawer should close (v-if removes container from DOM)
-    await expect(page.locator('.fixed.inset-0.z-50')).not.toBeVisible()
+    await expect(page.locator('.fixed.inset-0.z-50.lg\\:hidden')).not.toBeVisible()
   })
 
   test('mobile filter drawer closes when clicking backdrop', async ({ page }) => {
@@ -88,11 +90,11 @@ test.describe('Mobile responsive layout', () => {
     await expect(page.getByText('Category').first()).toBeVisible()
 
     // Click the backdrop overlay at the far left (away from the drawer which slides from right)
-    const overlayContainer = page.locator('.fixed.inset-0.z-50').first()
+    const overlayContainer = page.locator('.fixed.inset-0.z-50.lg\\:hidden').first()
     await overlayContainer.click({ position: { x: 10, y: 10 } })
 
-    // Filter drawer should close
-    await expect(page.locator('.fixed.inset-0.z-50')).not.toBeVisible()
+    // Filter drawer should close (scoped to drawer; .fixed.inset-0.z-50 also matches the Toast container)
+    await expect(page.locator('.fixed.inset-0.z-50.lg\\:hidden')).not.toBeVisible()
   })
 
   test('bottom cart bar visible on mobile when cart has items', async ({ page }) => {
@@ -115,7 +117,7 @@ test.describe('Mobile responsive layout', () => {
 
     // Verify mobile bottom bar — total text and checkout link
     await expect(page.getByText(/Total.*items/)).toBeVisible()
-    await expect(page.getByText('Checkout')).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Checkout', exact: true })).toBeVisible()
   })
 
   test('bottom checkout bar visible on mobile with items', async ({ page }) => {
