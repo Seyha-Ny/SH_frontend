@@ -15,9 +15,10 @@ import { test, expect } from '@playwright/test'
  *   - An admin user with a known password (defaults below, overridable via
  *     ADMIN_EMAIL / ADMIN_PASSWORD env vars).
  *
- * Note: the backend login route is throttled (5 requests/minute), so re-running
- * this spec repeatedly within a minute (e.g. with --retries or --repeat-each)
- * can hit a 429. A single run stays well under the limit.
+ * Note: the backend login route is throttled per account (10 attempts/minute
+ * keyed by email — see AppServiceProvider), so hammering the suite back-to-back
+ * (e.g. with --repeat-each) still shares the admin account's bucket and can hit
+ * a 429. A single run (4 logins) stays well under the limit.
  */
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@ecommerce.com'
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'admin123'
@@ -89,5 +90,34 @@ test.describe('Admin login (live backend)', () => {
     await page.waitForURL((url) => !url.pathname.startsWith('/admin'), { timeout: 20000 })
     await expect(page.locator('body')).not.toContainText('PAGE EXPIRED')
     await expect(page.locator('body')).not.toContainText('419')
+  })
+
+  test('storefront logout ends the admin session gracefully (no 500, panel locked)', async ({ page }) => {
+    // Regression for the SPA /api/logout: it used to 500 every time
+    // (Sanctum's TransientToken has no delete()) so the admin web session
+    // was never invalidated. It must now return 200, revoke the bearer token,
+    // end the web session, and lock the /admin panel afterwards.
+    await page.goto('/auth', { waitUntil: 'domcontentloaded' })
+    await expect(page.locator('h1').first()).toContainText('Welcome back', { timeout: 15000 })
+
+    await page.locator('input[type="email"]').fill(ADMIN_EMAIL)
+    await page.locator('input[type="password"]').fill(ADMIN_PASSWORD)
+    await page.locator('button[type="submit"]').click()
+    await page.waitForURL(/\/admin\/dashboard/, { timeout: 20000 })
+    await expect(page).toHaveTitle(/Dashboard/i)
+
+    // Back on the storefront, sign out through the sidebar (the desktop
+    // sidebar is expanded by default and the mobile drawer is lg:hidden, so
+    // its Logout button is the only one in the accessibility tree).
+    await page.goto('/', { waitUntil: 'domcontentloaded' })
+    await page.getByRole('button', { name: /log ?out/i }).click()
+    await page.waitForURL(/\/auth/, { timeout: 20000 })
+
+    // The SPA logout must have ended the web session: the admin panel is now
+    // locked and guests are bounced to the sign-in page — never a 500/419.
+    await page.goto(`${BACKEND_BASE}/admin/dashboard`, { waitUntil: 'domcontentloaded' })
+    await page.waitForURL((url) => !url.pathname.startsWith('/admin'), { timeout: 20000 })
+    await expect(page.locator('body')).not.toContainText('PAGE EXPIRED')
+    await expect(page.locator('body')).not.toContainText('Internal Server Error')
   })
 })

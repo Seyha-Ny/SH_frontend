@@ -65,8 +65,10 @@ api.interceptors.response.use(
     hideLoadingBar()
     const config = error.config || {}
 
-    // Health-check retries suppress interceptor toasts — the caller handles feedback
-    if (config.__RETRY_CHECK) {
+    // Health-check retries suppress interceptor toasts — the caller handles feedback.
+    // A user-initiated logout must never be treated as an expired-session event
+    // (no "Session expired" toast, no recursive logout) — see authStore.logout().
+    if (config.__RETRY_CHECK || config.__LOGOUT) {
       return Promise.reject(error)
     }
 
