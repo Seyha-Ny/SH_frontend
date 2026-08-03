@@ -25,7 +25,7 @@ const BACKEND_BASE = process.env.BACKEND_BASE || 'http://localhost:8000'
 
 test.describe('Admin login (live backend)', () => {
   test.beforeAll(async () => {
-    // Any HTTP response (200 dashboard, 302 → /admin/login, 401…) proves the
+    // Any HTTP response (200 dashboard, 302 → /auth, 401…) proves the
     // backend is alive; a network failure means we skip rather than fail on an
     // environment issue.
     let up = false
