@@ -68,4 +68,26 @@ test.describe('Admin login (live backend)', () => {
     await expect(page.getByText('The provided credentials are incorrect.').first()).toBeVisible({ timeout: 15000 })
     await expect(page).toHaveURL(/\/auth/)
   })
+
+  test('logs out from the admin panel without hitting a 419', async ({ page }) => {
+    // Regression: logout must never fail with 419 PAGE EXPIRED (stale CSRF
+    // token after the session rotated/expired). It is CSRF-exempt, so the
+    // click always leaves the admin panel — back to the storefront locally
+    // (FRONTEND_URL set) or the backend origin in CI (FRONTEND_URL empty).
+    await page.goto('/auth', { waitUntil: 'domcontentloaded' })
+    await expect(page.locator('h1').first()).toContainText('Welcome back', { timeout: 15000 })
+
+    await page.locator('input[type="email"]').fill(ADMIN_EMAIL)
+    await page.locator('input[type="password"]').fill(ADMIN_PASSWORD)
+    await page.locator('button[type="submit"]').click()
+    await page.waitForURL(/\/admin\/dashboard/, { timeout: 20000 })
+    await expect(page).toHaveTitle(/Dashboard/i)
+
+    await page.locator('form[action*="/admin/logout"] button[type="submit"]').click()
+
+    // Left the admin panel entirely, and definitely not the raw 419 page.
+    await page.waitForURL((url) => !url.pathname.startsWith('/admin'), { timeout: 20000 })
+    await expect(page.locator('body')).not.toContainText('PAGE EXPIRED')
+    await expect(page.locator('body')).not.toContainText('419')
+  })
 })
