@@ -12,6 +12,8 @@
     "generate-icons": "node scripts/generate-icons.js",
     "check:i18n": "node scripts/check-i18n-runtime.cjs",
     "verify:admin-login": "playwright test e2e/admin-login.spec.js",
+    "verify:admin-dashboard": "playwright test e2e/admin-dashboard-kpi.spec.js",
+    "verify:admin-panel": "playwright test e2e/admin-login.spec.js e2e/admin-dashboard-kpi.spec.js",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
