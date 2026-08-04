@@ -1,0 +1,141 @@
+<svg class="root" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900" role="img" aria-label="Zenora flat-lay: a stack of folded crewneck t-shirts in olive, beige, slate blue and charcoal, with a beige 1997 cap resting on top">
+  <defs>
+    <!-- ── Background ── -->
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FDF9F1"/>
+      <stop offset=".55" stop-color="#F7F0E2"/>
+      <stop offset="1" stop-color="#EFE3CB"/>
+    </linearGradient>
+    <radialGradient id="vignette" cx="50%" cy="44%" r="78%">
+      <stop offset=".62" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#6E5738" stop-opacity=".18"/>
+    </radialGradient>
+    <radialGradient id="topLight" cx="30%" cy="22%" r="80%">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity=".5"/>
+      <stop offset=".55" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Linen grain + weave -->
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="3" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 .58  0 0 0 0 .52  0 0 0 0 .44  0 0 0 .05 0"/>
+    </filter>
+    <pattern id="weave" width="7" height="7" patternUnits="userSpaceOnUse">
+      <path d="M 0 3.5 H 7 M 3.5 0 V 7" stroke="#8A7450" stroke-width=".5" opacity=".06"/>
+    </pattern>
+
+    <!-- ── Soft shadows ── -->
+    <filter id="teeShadow" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="11" stdDeviation="9" flood-color="#2A231A" flood-opacity=".28"/>
+    </filter>
+    <filter id="capShadow" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="-2" dy="9" stdDeviation="8" flood-color="#2A231A" flood-opacity=".32"/>
+    </filter>
+
+    <!-- ── Fabric gradients (diagonal studio light) ── -->
+    <linearGradient id="gCharcoal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5C554E"/><stop offset=".5" stop-color="#46403A"/><stop offset="1" stop-color="#332E29"/>
+    </linearGradient>
+    <linearGradient id="gSlate" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#93A3AF"/><stop offset=".5" stop-color="#728597"/><stop offset="1" stop-color="#5C6F80"/>
+    </linearGradient>
+    <linearGradient id="gOlive" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#858A5D"/><stop offset=".5" stop-color="#696D4B"/><stop offset="1" stop-color="#585C3E"/>
+    </linearGradient>
+    <linearGradient id="gBeige" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#E9DBBE"/><stop offset=".5" stop-color="#D5C39F"/><stop offset="1" stop-color="#C0AC82"/>
+    </linearGradient>
+
+    <!-- ── Cap gradients ── -->
+    <linearGradient id="capCrown" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#EDE0C0"/><stop offset=".55" stop-color="#DBC79C"/><stop offset="1" stop-color="#C2AC7E"/>
+    </linearGradient>
+    <linearGradient id="capBrim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E4D3AB"/><stop offset="1" stop-color="#C9B284"/>
+    </linearGradient>
+    <linearGradient id="strapGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#CDB98D"/><stop offset="1" stop-color="#B49D6E"/>
+    </linearGradient>
+
+    <!-- ── Shared folded-tee detailing (shading, collar, stitches) ── -->
+    <g id="teeDetails">
+      <!-- folded-sleeve shadows (diagonal creases) -->
+      <path d="M -215 -148 L -52 -148 L -52 -66 C -112 -92 -168 -118 -215 -148 Z" fill="#000" opacity=".09"/>
+      <path d="M 215 -148 L 52 -148 L 52 -66 C 112 -92 168 -118 215 -148 Z" fill="#000" opacity=".09"/>
+      <!-- soft chest fold: shadow + highlight (reads as fabric, not a line) -->
+      <path d="M -192 28 Q 0 42 192 28" fill="none" stroke="#000" stroke-width="5" opacity=".045" filter="blur(2px)"/>
+      <path d="M -192 23 Q 0 37 192 23" fill="none" stroke="#FFF" stroke-width="2.5" opacity=".1" filter="blur(2px)"/>
+      <!-- ribbed collar -->
+      <rect x="-62" y="-264" width="124" height="38" rx="19" fill="#000" opacity=".16"/>
+      <ellipse cx="0" cy="-244" rx="28" ry="10" fill="#000" opacity=".22"/>
+      <path d="M -60 -254 L 60 -254 M -60 -238 L 60 -238" fill="none" stroke="#FFF" stroke-width="1.4" stroke-dasharray="3 4" opacity=".3"/>
+      <!-- hem shading -->
+      <path d="M -215 236 C -162 260 162 260 215 236 L 215 268 C 160 290 -160 290 -215 268 Z" fill="#000" opacity=".12"/>
+    </g>
+  </defs>
+
+  <!-- ── Background ── -->
+  <rect width="1200" height="900" fill="url(#bgGrad)"/>
+  <rect width="1200" height="900" fill="url(#weave)"/>
+  <rect width="1200" height="900" filter="url(#grain)"/>
+  <rect width="1200" height="900" fill="url(#topLight)"/>
+  <rect width="1200" height="900" fill="url(#vignette)"/>
+
+  <!-- ground shadow under the whole stack -->
+  <ellipse cx="600" cy="838" rx="300" ry="24" fill="#3A2F22" opacity=".18" filter="blur(14px)"/>
+
+  <!-- ── The tee stack (bottom → top): charcoal, slate, beige, olive ── -->
+  <g transform="translate(600, 532)" filter="url(#teeShadow)">
+    <path d="M -215 -132 C -215 -238 -132 -272 0 -272 C 132 -272 215 -238 215 -132 L 215 238 C 215 274 162 288 0 288 C -162 288 -215 274 -215 238 Z" fill="url(#gCharcoal)"/>
+    <use href="#teeDetails"/>
+  </g>
+  <g transform="translate(600, 486)" filter="url(#teeShadow)">
+    <path d="M -215 -132 C -215 -238 -132 -272 0 -272 C 132 -272 215 -238 215 -132 L 215 238 C 215 274 162 288 0 288 C -162 288 -215 274 -215 238 Z" fill="url(#gSlate)"/>
+    <use href="#teeDetails"/>
+  </g>
+  <g transform="translate(600, 440)" filter="url(#teeShadow)">
+    <path d="M -215 -132 C -215 -238 -132 -272 0 -272 C 132 -272 215 -238 215 -132 L 215 238 C 215 274 162 288 0 288 C -162 288 -215 274 -215 238 Z" fill="url(#gBeige)"/>
+    <use href="#teeDetails"/>
+  </g>
+  <g transform="translate(600, 394)" filter="url(#teeShadow)">
+    <path d="M -215 -132 C -215 -238 -132 -272 0 -272 C 132 -272 215 -238 215 -132 L 215 238 C 215 274 162 288 0 288 C -162 288 -215 274 -215 238 Z" fill="url(#gOlive)"/>
+    <use href="#teeDetails"/>
+  </g>
+
+  <!-- ── The beige 1997 cap, resting on top of the stack ── -->
+  <g transform="translate(620, 262) rotate(-6)" filter="url(#capShadow)">
+    <!-- back strap + buckle (folded cap) -->
+    <rect x="-34" y="-198" width="68" height="30" rx="14" fill="url(#strapGrad)" stroke="#9C8557" stroke-width="1"/>
+    <rect x="-7" y="-190" width="14" height="15" rx="2" fill="#8F7A50"/>
+    <path d="M 0 -196 L 0 -174" stroke="#9C8557" stroke-width="1.2"/>
+    <!-- crown -->
+    <path d="M -118 -34 C -120 -120 -72 -172 0 -172 C 72 -172 120 -120 118 -34 C 78 -46 0 -50 -118 -34 Z" fill="url(#capCrown)"/>
+    <!-- crown panel seams -->
+    <path d="M 0 -172 C -32 -122 -64 -82 -98 -42" fill="none" stroke="#A08A5E" stroke-width="2.4" opacity=".5"/>
+    <path d="M 0 -172 C 32 -122 64 -82 98 -42" fill="none" stroke="#A08A5E" stroke-width="2.4" opacity=".5"/>
+    <!-- crown button -->
+    <circle cx="0" cy="-172" r="7" fill="#B49B68" stroke="#8F7A50" stroke-width="1.2"/>
+    <!-- front-panel soft highlight -->
+    <ellipse cx="0" cy="-110" rx="46" ry="40" fill="#FFF" opacity=".08"/>
+    <!-- embroidered 1997 -->
+    <text x="0" y="-92" text-anchor="middle" font-family="ui-serif, Georgia, 'Times New Roman', serif" font-weight="700" font-size="30" letter-spacing="4" fill="#8A6B3F">1997</text>
+    <!-- brim -->
+    <path d="M -124 0 C -138 48 -114 90 -62 102 C -22 110 22 110 62 102 C 114 90 138 48 124 0 C 76 12 0 16 -124 0 Z" fill="url(#capBrim)"/>
+    <!-- brim edge stitch -->
+    <path d="M -111 7 C -121 45 -99 81 -57 92 C -20 100 20 100 57 92 C 99 81 121 45 111 7" fill="none" stroke="#A08A5E" stroke-width="1.6" stroke-dasharray="3 4" opacity=".55"/>
+  </g>
+
+  <!-- ── Hanging brand tag (editorial touch) ── -->
+  <g>
+    <path d="M 648 806 C 720 806 782 786 816 764" fill="none" stroke="#9C8557" stroke-width="2" opacity=".75"/>
+    <g transform="translate(830, 762) rotate(6)">
+      <rect x="0" y="0" width="126" height="62" rx="6" fill="#FBF6EB" stroke="#D8C9A6" stroke-width="1.5"/>
+      <rect x="0" y="0" width="126" height="62" rx="6" fill="url(#topLight)" opacity=".5"/>
+      <!-- crown mark -->
+      <g transform="translate(27, 33)">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="#B45309" aria-hidden="true"><path d="M5 16L3 7l4.5 4L12 4l4.5 7L21 7l-2 9H5z"/></svg>
+      </g>
+      <text x="122" y="38" text-anchor="middle" font-family="ui-serif, Georgia, 'Times New Roman', serif" font-weight="800" font-size="17" letter-spacing="3" fill="#3F3B37">ZENORA</text>
+    </g>
+  </g>
+</svg>
